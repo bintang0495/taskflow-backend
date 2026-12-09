@@ -1,0 +1,28 @@
+# 1. Dependensi & Hasil Build Lokal (Wajib!)
+# Mencegah node_modules Windows masuk ke container Linux dan merusak binary Prisma/bcrypt
+node_modules
+dist
+build
+coverage
+
+# 2. Rahasia & Environment Variables (Keamanan!)
+# Secret di production harus disuntikkan saat runtime, bukan ditanam permanen di dalam image
+.env
+.env.*
+!.env.example
+
+# 3. Git & Docker Metadata
+.git
+.gitignore
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# 4. Log & Sampah OS / IDE
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+.vscode
+.idea
