@@ -17,6 +17,7 @@ model Organization {
   name      String
   tasks     Task[]
   auditLogs AuditLog[]
+  members   OrganizationMember[]
   createdAt DateTime   @default(now())  @map("created_at")
 
   @@map("organizations")
@@ -46,4 +47,36 @@ model AuditLog {
 
   @@index([organizationId])
   @@map("audit_logs")
+}
+
+enum Role {
+  OWNER
+  MEMBER
+  ADMIN
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  memberships OrganizationMember[]
+
+  @@map("users")
+}
+
+model OrganizationMember {
+  id             String       @id @default(uuid())
+  userId         String       @map("user_id")
+  organizationId String       @map("organization_id")
+  role           Role         @default(MEMBER)
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+  @@map("organization_members")
 }
