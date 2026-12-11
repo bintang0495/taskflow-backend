@@ -3,6 +3,10 @@ import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 
+import { seedOrganizations } from './seeds/organizations.seed.js';
+import { seedUsers } from './seeds/users.seed.js';
+import { seedTasks } from './seeds/tasks.seed.js';
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
@@ -10,32 +14,17 @@ const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  const orgId = '11111111-1111-1111-1111-111111111111';
-  const taskId = '22222222-2222-2222-2222-222222222222';
+  // Guard: akun dummy dengan password di repo publik = pintu belakang di produksi.
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Seed data dev tidak boleh dijalankan di production');
+  }
 
-  const org = await prisma.organization.upsert({
-    where: { id: orgId },
-    update: {},
-    create: {
-      id: orgId,
-      name: 'PT Maju Jaya Tech',
-    },
-  });
+  // Urutan penting: tabel induk dulu, baru yang bergantung padanya (foreign key).
+  await seedOrganizations(prisma);
+  await seedUsers(prisma);
+  await seedTasks(prisma);
 
-  const task = await prisma.task.upsert({
-    where: { id: taskId },
-    update: {
-      status: 'DONE',
-    },
-    create: {
-      id: taskId,
-      organizationId: org.id,
-      title: 'Setup Production Database & Architecture',
-      status: 'DONE',
-    },
-  });
-
-  console.log('Seed berhasil dijalankan:', { org, task });
+  console.log('Seed berhasil dijalankan');
 }
 
 main()
