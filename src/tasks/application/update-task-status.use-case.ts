@@ -1,7 +1,8 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { TASK_REPOSITORY } from '../domain/task.repository.interface.js';
 import type { ITaskRepository } from '../domain/task.repository.interface.js';
-import { OrgRoleType, TaskStatusType } from '../domain/task.entity.js';
+import { OrgRoleType } from '../../tasks/domain/task.entity.js';
+import { TaskStatusType } from '../domain/task.entity.js';
 
 @Injectable()
 export class UpdateTaskStatusUseCase {

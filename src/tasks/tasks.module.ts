@@ -4,9 +4,10 @@ import { UpdateTaskStatusUseCase } from './application/update-task-status.use-ca
 import { TASK_REPOSITORY } from './domain/task.repository.interface.js';
 import { PrismaTaskRepository } from './infrastructure/prisma-task.repository.js';
 import { PrismaModule } from '../prisma/prisma.module.js';
+import { AuthModule } from '../auth/auth.module.js';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, AuthModule],
   controllers: [TasksController],
   providers: [
     UpdateTaskStatusUseCase,

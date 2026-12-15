@@ -1,7 +1,8 @@
 import { ForbiddenException } from '@nestjs/common';
+import { OrgRoleType } from '../../shared/domain/org-role.js';
 
 export type TaskStatusType = 'TODO' | 'IN_PROGRESS' | 'DONE';
-export type OrgRoleType = 'OWNER' | 'ADMIN' | 'MEMBER';
+export type { OrgRoleType };
 
 export class Task {
     constructor(

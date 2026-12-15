@@ -1,26 +1,28 @@
-import { Body, Controller, Param, Patch, Headers } from '@nestjs/common';
+import { Body, Controller, Param, Patch, UseGuards } from '@nestjs/common';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto.js';
-import type { OrgRoleType } from './domain/task.entity.js';
 import { UpdateTaskStatusUseCase } from './application/update-task-status.use-case.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { OrganizationMemberGuard } from '../auth/guards/organization-member.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { CurrentOrganizationMembership } from '../auth/decorators/current-membership.decorator.js';
+import type { OrganizationMembership } from '../auth/domain/organization-membership.js';
 
-
-@Controller('organizations/:orgId/tasks')
+@Controller('organizations/:organizationId/tasks')
+@UseGuards(JwtAuthGuard, OrganizationMemberGuard, RolesGuard)
 export class TasksController {
     constructor(private readonly updateTaskStatusUseCase: UpdateTaskStatusUseCase) {}
 
     @Patch(':taskId/status')
     updateStatus(
-        @Param('orgId') orgId: string,
         @Param('taskId') taskId: string,
-        @Headers('x-mock-role') role: OrgRoleType = 'MEMBER',
-        @Body() dto: UpdateTaskStatusDto
+        @CurrentOrganizationMembership() organizationMembership: OrganizationMembership,
+        @Body() updateTaskStatusDto: UpdateTaskStatusDto,
     ) {
         return this.updateTaskStatusUseCase.execute({
             taskId,
-            organizationId: orgId,
-            actorRole: role,
-            newStatus: dto.status
+            organizationId: organizationMembership.organizationId, // sudah diverifikasi guard
+            actorRole: organizationMembership.role,                // dari database, bukan dari header
+            newStatus: updateTaskStatusDto.status,
         });
     }
-
 }
